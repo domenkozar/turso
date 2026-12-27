@@ -196,11 +196,13 @@ INSERT INTO Y (t) VALUES (time_to_nano(time_now()));
 | `time_before(t, u)` | BLOB, BLOB | INTEGER | 1 if t is before u |
 | `time_compare(t, u)` | BLOB, BLOB | INTEGER | -1, 0, or 1 |
 | `time_equal(t, u)` | BLOB, BLOB | INTEGER | 1 if equal |
-| `time_fmt_iso(t)` | BLOB | TEXT | Format as ISO 8601 |
+| `time_fmt_iso(t[, offset])` | BLOB, INTEGER | TEXT | Format as ISO 8601 with an optional offset in seconds east of UTC |
 | `time_fmt_datetime(t)` | BLOB | TEXT | Format as datetime |
 | `time_fmt_date(t)` | BLOB | TEXT | Format as date |
 | `time_fmt_time(t)` | BLOB | TEXT | Format as time |
 | `time_parse(s)` | TEXT | BLOB | Parse time string |
+
+`time_fmt_iso` applies the full offset to the time and rounds the printed offset to the nearest minute. Offsets must be less than 24 hours in either direction. The largest printed offset is `23:59` in either direction.
 
 #### Duration Constants
 

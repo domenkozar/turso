@@ -8,10 +8,9 @@ use crate::vdbe::affinity::is_space;
 use crate::vdbe::value::{first_nul, sqlite_text_prefix};
 use crate::LimboError::InvalidModifier;
 use crate::{turso_debug_assert, Result, ValueRef};
-// chrono isn't used more due to incompatibility with sqlite
-use chrono::{Local, Offset, TimeZone};
 use std::borrow::Cow;
 use std::fmt::Write;
+use time::{OffsetDateTime, UtcOffset};
 
 const JD_TO_MS: i64 = 86_400_000;
 const MAX_JD: i64 = 464269060799999; // 9999-12-31 23:59:59.999
@@ -685,10 +684,10 @@ fn to_localtime(p: &mut DateTime) {
         x.compute_jd();
     }
     let timestamp = x.i_jd / 1000 - 210866760000;
-    let offset_sec = match Local.timestamp_opt(timestamp, 0) {
-        chrono::LocalResult::Single(dt) => dt.offset().fix().local_minus_utc(),
-        _ => 0,
-    };
+    let offset_sec = OffsetDateTime::from_unix_timestamp(timestamp)
+        .ok()
+        .and_then(|dt| UtcOffset::local_offset_at(dt).ok())
+        .map_or(0, UtcOffset::whole_seconds);
     let mut local = DateTime {
         i_jd: x.i_jd + offset_sec as i64 * 1000,
         valid_jd: true,
@@ -1819,7 +1818,7 @@ mod tests {
 
     #[test]
     fn test_valid_get_date_from_time_value() {
-        let now = chrono::Local::now().to_utc().format("%Y-%m-%d").to_string();
+        let now = OffsetDateTime::now_utc().date().to_string();
 
         let prev_date_str = "2024-07-20";
         let test_date_str = "2024-07-21";
@@ -2722,10 +2721,17 @@ mod tests {
     #[test]
     fn test_timezone_modifiers() {
         let base_str = "2023-06-15 12:30:45";
-        let naive = chrono::NaiveDate::from_ymd_opt(2023, 6, 15)
-            .unwrap()
-            .and_hms_opt(12, 30, 45)
-            .unwrap();
+        let utc = OffsetDateTime::from_unix_timestamp(1_686_832_245).unwrap();
+        let offset = UtcOffset::local_offset_at(utc).unwrap_or(UtcOffset::UTC);
+        let format = |dt: OffsetDateTime| {
+            format!(
+                "{} {:02}:{:02}:{:02}",
+                dt.date(),
+                dt.hour(),
+                dt.minute(),
+                dt.second()
+            )
+        };
 
         // 1. Test 'localtime' modifier: Input (assumed UTC) -> Output (Local)
         let args_local = vec![
@@ -2734,13 +2740,7 @@ mod tests {
         ];
         let res_local = exec_datetime_full(&DefaultClock, args_local);
 
-        // Expected calculation: Treat naive as UTC, convert to Local
-        let utc_dt = chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(naive, chrono::Utc);
-        let expected_local = utc_dt
-            .with_timezone(&chrono::Local)
-            .format("%Y-%m-%d %H:%M:%S")
-            .to_string();
-
+        let expected_local = format(utc.to_offset(offset));
         assert_eq!(
             res_local.to_text().unwrap(),
             expected_local,
@@ -2754,27 +2754,12 @@ mod tests {
         ];
         let res_utc = exec_datetime_full(&DefaultClock, args_utc);
 
-        // Expected calculation: Treat naive as Local, convert to UTC
-        // We handle potential Local ambiguities (though 2023-06-15 is typically safe)
-        match chrono::Local.from_local_datetime(&naive) {
-            chrono::LocalResult::Single(local_input) => {
-                let expected_utc = local_input
-                    .with_timezone(&chrono::Utc)
-                    .format("%Y-%m-%d %H:%M:%S")
-                    .to_string();
-                assert_eq!(
-                    res_utc.to_text().unwrap(),
-                    expected_utc,
-                    "utc modifier mismatch"
-                );
-            }
-            _ => {
-                // Fallback if local time is ambiguous/invalid in test environment
-                // Ensure result is at least a valid string and not Null
-                assert!(res_utc.to_text().is_some());
-                assert_ne!(res_utc, Value::Null);
-            }
-        }
+        let expected_utc = format(utc.replace_offset(offset).to_offset(UtcOffset::UTC));
+        assert_eq!(
+            res_utc.to_text().unwrap(),
+            expected_utc,
+            "utc modifier mismatch"
+        );
     }
 
     #[test]

@@ -8,8 +8,8 @@ use std::{
 };
 
 use anyhow::{Context, anyhow};
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 use crate::{Paths, model::interactions::InteractionPlan};
 
@@ -43,8 +43,8 @@ pub struct BugRun {
     /// Commit hash of the current version of Limbo.
     pub hash: String,
     /// Timestamp of the run.
-    #[serde(with = "chrono::serde::ts_seconds")]
-    pub timestamp: DateTime<Utc>,
+    #[serde(with = "time::serde::timestamp")]
+    pub timestamp: OffsetDateTime,
     /// Error message of the run.
     pub error: Option<String>,
     /// Options

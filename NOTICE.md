@@ -8,6 +8,13 @@ Please visit our GitHub for more information:
 Dependencies
 ============
 
+This project depends on time and num_threads, distributed by Jacob Pratt et al.:
+
+* License: licenses/core/time-mit-license.md (MIT License)
+* License: licenses/core/num_threads-mit-license.md (MIT License)
+* Homepage: https://github.com/time-rs/time
+* Homepage: https://github.com/jhpratt/num_threads
+
 This project depends on rustls, rustls-native-certs, and tokio-rustls, distributed by the rustls project:
 
 * License: licenses/bindings/rust/rustls-mit-license.md (MIT License)

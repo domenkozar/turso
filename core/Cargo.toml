@@ -42,7 +42,7 @@ json = []
 uuid = []
 io_uring = ["dep:io-uring", "rustix/io_uring"]
 experimental_win_iocp = []
-time = []
+time = ["time/large-dates", "time/parsing", "time/macros"]
 fuzz = []
 autovacuum = []
 simulator = ["fuzz", "serde", "io_memory_yield", "allocation_metric", "turso_ast/simulator"]
@@ -108,7 +108,7 @@ regex = { workspace = true }
 regex-syntax = { workspace = true, default-features = false, features = [
     "unicode",
 ] }
-chrono = { workspace = true, default-features = false, features = ["clock"] }
+time.workspace = true
 rand = { workspace = true }
 libm = "0.2"
 turso_macros = { workspace = true }

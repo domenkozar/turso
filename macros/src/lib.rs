@@ -572,9 +572,9 @@ pub fn derive_vtab_module(input: TokenStream) -> TokenStream {
 ///        i64::from_ne_bytes(buf)
 ///    }
 ///
-///   fn get_current_time(&self) -> String {
-///    // (optional) method to generate random number. Used for testing
-///        chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
+///    // A test VFS can return a fixed local time.
+///    fn get_current_time(&self) -> String {
+///        "2024-01-02 03:04:05".to_string()
 ///    }
 /// }
 ///
