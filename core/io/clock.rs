@@ -131,11 +131,11 @@ impl std::ops::Sub<Duration> for WallClockInstant {
     }
 }
 
-impl<T: chrono::TimeZone> From<chrono::DateTime<T>> for WallClockInstant {
-    fn from(value: chrono::DateTime<T>) -> Self {
+impl From<time::OffsetDateTime> for WallClockInstant {
+    fn from(value: time::OffsetDateTime) -> Self {
         WallClockInstant {
-            secs: value.timestamp(),
-            micros: value.timestamp_subsec_micros(),
+            secs: value.unix_timestamp(),
+            micros: value.microsecond(),
         }
     }
 }

@@ -32,7 +32,15 @@ pub trait VfsExtension: Default + Send + Sync {
         i64::from_ne_bytes(buf)
     }
     fn get_current_time(&self) -> String {
-        chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
+        let now =
+            time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
+        format!(
+            "{} {:02}:{:02}:{:02}",
+            now.date(),
+            now.hour(),
+            now.minute(),
+            now.second()
+        )
     }
 }
 
