@@ -974,6 +974,6 @@ setup partial-idx-predicate-disjunction {
 }
 
 @setup partial-idx-predicate-disjunction
-snapshot-eqp use-partial-idx-predicate-where-predicate-is-disjunction-term-from-index-where-clause-for-covering-index-scan {
+snapshot-eqp covering-partial-index-matches-one-disjunct {
    select a from t where b < 5;
 }
